@@ -24,12 +24,13 @@ public class Plugin : BaseUnityPlugin
 
     // ── Config ───────────────────────────────────────────────────────────────
     public static ConfigEntry<bool> UIEnabled { get; private set; }
+    public static ConfigEntry<KeyboardShortcut> UIToggleBind { get; private set; }
+
     public static ConfigEntry<bool> AimbotEnabled { get; private set; }
     public static ConfigEntry<bool> AimbotSnap { get; private set; }
     public static ConfigEntry<float> AimbotSmoothing { get; private set; }
     public static ConfigEntry<KeyboardShortcut> AimbotToggleBind { get; private set; }
     public static ConfigEntry<KeyboardShortcut> AimbotSnapToggleBind { get; private set; }
-    public static ConfigEntry<KeyboardShortcut> UIToggleBind { get; private set; }
     public static ConfigEntry<WallbangLevel> Wallbang { get; private set; }
     public static ConfigEntry<KeyboardShortcut> WallbangCycleBind { get; private set; }
 
@@ -50,6 +51,12 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
+        if (UIToggleBind.Value.IsDown())
+        {
+            UIEnabled.Value = !UIEnabled.Value;
+            Log($"UI toggled: {UIEnabled.Value}");
+        }
+
         if (AimbotToggleBind.Value.IsDown())
         {
             AimbotEnabled.Value = !AimbotEnabled.Value;
@@ -86,7 +93,9 @@ public class Plugin : BaseUnityPlugin
     // ── Setup ────────────────────────────────────────────────────────────────
     private void BindConfig()
     {
-        UIEnabled = Config.Bind("General", "Enable UI", true, "Enables or disables the helper UI in the top left.");
+        UIEnabled = Config.Bind("General", "UIEnabled", true, "Enables or disables the helper UI in the top left.");
+        UIToggleBind = Config.Bind("Keybinds", "UIToggleBind", new KeyboardShortcut(KeyCode.F4), "Enable/disable helper UI");
+
         AimbotEnabled = Config.Bind("General", "EnableAimbot", false,
             "Enables or disables the aimbot.");
         AimbotSnap = Config.Bind("General", "AimbotSnap", false,
@@ -101,7 +110,6 @@ public class Plugin : BaseUnityPlugin
             "How many walls a target may be behind: NoWalls, OneWall, TwoWalls, AllWalls.");
         WallbangCycleBind = Config.Bind("Keybinds", "CycleWallbang", new KeyboardShortcut(KeyCode.F7),
             "Cycle the wallbang level");
-        UIToggleBind = Config.Bind("Keybinds", "UIToggleBind", new KeyboardShortcut(KeyCode.F4), "Enable/disable helper UI");
     }
 
     private void CreateStyles()
