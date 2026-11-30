@@ -1,6 +1,6 @@
 # PureSkillDemoAimbot
 
-A simple aimbot for the PureSkill Demo.
+A BepInEx based aimbot for the game [PureSkill](https://store.steampowered.com/app/5501560/Pure_Skill) (Demo version).
 
 ## Requirements
 
