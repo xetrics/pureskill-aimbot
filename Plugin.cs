@@ -23,7 +23,7 @@ public class Plugin : BaseUnityPlugin
     public static void Log(object msg) => Logger.LogInfo($"[{MyPluginInfo.PLUGIN_GUID}] {msg}");
 
     // ── Config ───────────────────────────────────────────────────────────────
-    public static ConfigEntry<bool> UIEnabled { get; private set; }
+    public static bool UIEnabled { get; private set; }
     public static ConfigEntry<KeyboardShortcut> UIToggleBind { get; private set; }
 
     public static ConfigEntry<bool> AimbotEnabled { get; private set; }
@@ -53,8 +53,8 @@ public class Plugin : BaseUnityPlugin
     {
         if (UIToggleBind.Value.IsDown())
         {
-            UIEnabled.Value = !UIEnabled.Value;
-            Log($"UI toggled: {UIEnabled.Value}");
+            UIEnabled = !UIEnabled;
+            Log($"UI toggled: {UIEnabled}");
         }
 
         if (AimbotToggleBind.Value.IsDown())
@@ -78,7 +78,7 @@ public class Plugin : BaseUnityPlugin
 
     private void OnGUI()
     {
-        if (UIEnabled.Value)
+        if (UIEnabled)
         {
             GUI.Label(new Rect(20, 20, 400, 50), $"Aimbot (F5): {AimbotEnabled.Value}", _textStyle);
             string mode = AimbotSnap.Value ? "Snap" : $"Smooth ({AimbotSmoothing.Value})";
@@ -93,8 +93,7 @@ public class Plugin : BaseUnityPlugin
     // ── Setup ────────────────────────────────────────────────────────────────
     private void BindConfig()
     {
-        UIEnabled = Config.Bind("General", "UIEnabled", true, "Enables or disables the helper UI in the top left.");
-        UIToggleBind = Config.Bind("Keybinds", "UIToggleBind", new KeyboardShortcut(KeyCode.F4), "Enable/disable helper UI");
+        UIToggleBind = Config.Bind("Keybinds", "UIToggleBind", new KeyboardShortcut(KeyCode.F4), "Enable/disable helper UI in the top left");
 
         AimbotEnabled = Config.Bind("General", "EnableAimbot", false,
             "Enables or disables the aimbot.");
