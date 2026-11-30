@@ -1,9 +1,12 @@
 name: Build
 
+# Pushes to master build and publish a release tagged v<Version> from the .csproj.
+# The run fails if that version was already released; bump <Version> to ship again.
+# Pull requests only build and upload the DLL as an artifact.
+
 on:
   push:
-    branches: [main, master]
-    tags: ["v*"]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -20,6 +23,25 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Read version from csproj
+        id: version
+        run: |
+          version=$(dotnet msbuild PureSkillDemoAimbot.csproj -getProperty:Version)
+          if [ -z "$version" ]; then
+            echo "::error::Could not read <Version> from PureSkillDemoAimbot.csproj"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure version is not already released
+        if: github.event_name == 'push'
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${{ steps.version.outputs.tag }}" > /dev/null; then
+            echo "::error::${{ steps.version.outputs.tag }} already exists. Bump <Version> in PureSkillDemoAimbot.csproj."
+            exit 1
+          fi
+
       - name: Build
         run: dotnet build PureSkillDemoAimbot.csproj -c Release -o out
 
@@ -33,17 +55,21 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PureSkillDemoAimbot
+          name: PureSkillDemoAimbot-${{ steps.version.outputs.version }}
           path: |
             out/dev.nayte.aimbot.dll
             PureSkillDemoAimbot.zip
 
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           body_path: lib/game-version.txt
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             PureSkillDemoAimbot.zip
             out/dev.nayte.aimbot.dll
