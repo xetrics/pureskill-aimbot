@@ -23,7 +23,7 @@ public class Plugin : BaseUnityPlugin
     public static void Log(object msg) => Logger.LogInfo($"[{MyPluginInfo.PLUGIN_GUID}] {msg}");
 
     // ── Config ───────────────────────────────────────────────────────────────
-    public static bool UIEnabled { get; private set; }
+    public static bool UIEnabled { get; private set; } = true;
     public static ConfigEntry<KeyboardShortcut> UIToggleBind { get; private set; }
 
     public static ConfigEntry<bool> AimbotEnabled { get; private set; }
