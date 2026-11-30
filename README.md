@@ -2,6 +2,8 @@
 
 A BepInEx based aimbot for the game [PureSkill](https://store.steampowered.com/app/5501560/Pure_Skill) (Demo version).
 
+![Demo](./demo.webp)
+
 ## Requirements
 
 - [BepInEx 5](https://github.com/BepInEx/BepInEx)
